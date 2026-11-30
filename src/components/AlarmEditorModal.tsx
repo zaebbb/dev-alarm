@@ -12,6 +12,7 @@ import {
 import { useTheme } from '../theme/ThemeContext';
 import { AlarmItem } from '../types/alarm';
 import { SoundService } from '../services/SoundService';
+import { TimeWheelPicker } from './TimeWheelPicker'
 
 interface Props {
   visible: boolean;
@@ -129,42 +130,16 @@ export const AlarmEditorModal: React.FC<Props> = ({
               {editingAlarm ? 'Редактировать будильник' : 'Новый будильник'}
             </Text>
 
-            {/* Выбор времени */}
-            <View style={styles.timeRow}>
-              <TextInput
-                style={[
-                  styles.timeInput,
-                  {
-                    backgroundColor: colors.background,
-                    color: colors.primary,
-                    borderColor: colors.border,
-                  },
-                ]}
-                value={hour}
-                onChangeText={(t) => setHour(t.replace(/[^0-9]/g, '').slice(0, 2))}
-                keyboardType="number-pad"
-                maxLength={2}
-                placeholder="07"
-                placeholderTextColor={colors.textSecondary}
-              />
-              <Text style={[styles.timeColon, { color: colors.text }]}>:</Text>
-              <TextInput
-                style={[
-                  styles.timeInput,
-                  {
-                    backgroundColor: colors.background,
-                    color: colors.primary,
-                    borderColor: colors.border,
-                  },
-                ]}
-                value={minute}
-                onChangeText={(t) => setMinute(t.replace(/[^0-9]/g, '').slice(0, 2))}
-                keyboardType="number-pad"
-                maxLength={2}
-                placeholder="30"
-                placeholderTextColor={colors.textSecondary}
-              />
-            </View>
+            {/* Выбор времени (барабан-скроллинг) */}
+            <TimeWheelPicker
+              hour={parseInt(hour, 10) || 0}
+              minute={parseInt(minute, 10) || 0}
+              onChange={(newHour, newMinute) => {
+                setHour(newHour.toString().padStart(2, '0'));
+                setMinute(newMinute.toString().padStart(2, '0'));
+              }}
+            />
+
 
             {/* Название */}
             <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>Название</Text>

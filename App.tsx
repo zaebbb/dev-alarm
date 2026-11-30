@@ -1,17 +1,42 @@
 // Путь: App.tsx (корневой файл проекта)
 import React, { useState, useEffect } from 'react';
-import notifee, { EventType } from '@notifee/react-native';
+import notifee, { EventType, AndroidNotificationSetting } from '@notifee/react-native';
 import { ThemeProvider } from './src/theme/ThemeContext';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { AlarmRingingScreen } from './src/screens/AlarmRingingScreen';
 import { AlarmItem } from './src/types/alarm';
 import { AlarmStorage } from './src/services/AlarmStorage';
 import { AlarmService } from './src/services/AlarmService';
+import { Platform, Linking } from 'react-native';
 
 export default function App() {
   const [activeAlarm, setActiveAlarm] = useState<AlarmItem | null>(null);
 
   useEffect(() => {
+    const initPermissions = async () => {
+      if (Platform.OS === 'android') {
+      const settings = await notifee.getNotificationSettings();
+
+      if (settings.android.alarm === AndroidNotificationSetting.DISABLED) {
+        await notifee.openAlarmPermissionSettings();
+      }
+
+      // На Android 14+ (API 34+) открываем экран выдачи права на полноэкранные уведомления
+      if (Platform.Version >= 34) {
+        try {
+          await Linking.sendIntent('android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT', [
+            { key: 'android.provider.extra.APP_PACKAGE', value: 'com.devalarm' },
+          ]);
+        } catch {
+          // Если прошивка не поддерживает прямой переход — открываем общие настройки приложения
+          await Linking.openSettings();
+        }
+      }
+    }
+    };
+
+    initPermissions();
+
     // 1. Запрашиваем разрешения на уведомления и точные будильники при старте
     AlarmService.requestPermissions();
 
@@ -67,7 +92,7 @@ export default function App() {
           onSnoozeTriggered={() => setActiveAlarm(null)}
         />
       ) : (
-        <HomeScreen onTestAlarm={(alarm) => setActiveAlarm(alarm)} />
+        <HomeScreen onTestAlarm={(alarm: AlarmItem) => setActiveAlarm(alarm)} />
       )}
     </ThemeProvider>
   );
