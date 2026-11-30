@@ -9,6 +9,7 @@ export interface ThemeColors {
   primaryLight: string;
   primaryDark: string;
   text: string;
+  card: string;
   textSecondary: string;
   border: string;
   danger: string;
@@ -29,6 +30,7 @@ const lightColors: ThemeColors = {
   danger: '#EF4444',
   success: '#10B981',
   warning: '#F59E0B',
+  card: '#FFFFFF',
 };
 
 const darkColors: ThemeColors = {
@@ -44,6 +46,7 @@ const darkColors: ThemeColors = {
   danger: '#F87171',
   success: '#34D399',
   warning: '#FBBF24',
+  card: '#1E1B2E',
 };
 
 interface ThemeContextType {

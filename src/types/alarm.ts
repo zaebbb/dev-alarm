@@ -1,25 +1,35 @@
-// src/types/alarm.ts
+// Путь: src/types/alarm.ts
 
-export type ChallengeCategory =
-  | 'math_crossword'
-  | 'shake'
-  | 'captcha'
-  | 'memory_grid'
-  | 'stroop_color'
-  | 'number_order'
-  | 'odd_symbol'
-  | 'number_sequence'
-  | 'missing_operator'
-  | 'rhythm_simon';
+export type ChallengeType =
+  | 'MATH_SIMPLE'
+  | 'MATH_CROSSWORD'
+  | 'SHAKE_PHONE'
+  | 'CAPTCHA_TEXT'
+  | 'MEMORY_GRID'
+  | 'STROOP_COLOR'
+  | 'NUMBER_ORDER'
+  | 'ODD_ONE_OUT'
+  | 'NUMBER_SEQUENCE'
+  | 'MISSING_OPERATOR'
+  | 'SIMON_SAYS';
 
-export interface ChallengeVariant {
+export interface ChallengeTask {
   id: string;
-  category: ChallengeCategory;
-  variantKey: string;
-  title: string;
-  subtitle: string;
-  difficulty: 1 | 2 | 3;
-  params: Record<string, any>;
+  type: ChallengeType;
+  variant: string;
+  title?: string;
+  subtitle?: string;
+  difficulty?: number;
+  payload?: any;
+}
+
+
+export type ChallengeConfig = ChallengeTask;
+
+export interface ChallengeHistoryItem {
+  type: ChallengeType;
+  variant: string;
+  timestamp: number;
 }
 
 export interface AlarmItem {
@@ -28,11 +38,13 @@ export interface AlarmItem {
   minute: number;
   label: string;
   enabled: boolean;
-  daysOfWeek: number[]; // 0 = Вс, 1 = Пн, ..., 6 = Сб (пустой массив = одноразовый)
-  challengeCount: number; // Количество случайных заданий (по умолчанию 3)
-  soundUri: string | null; // null = встроенный default_alarm.mp3
+  repeatDays: number[]; // 0 = Вс, 1 = Пн ... 6 = Сб
+  daysOfWeek?: number[];
+  challengeCount: number;
+  soundUri: string | null;
   soundName: string;
-  maxSnoozes: number; // 0 = запрещено откладывать, 1..3 = лимит переносов
-  snoozeMinutes: number; // Длительность переноса (например, 5 или 10 мин)
-  currentSnoozeCount?: number; // Счетчик текущих переносов (сбрасывается при выключении)
+  snoozeMinutes: number;
+  maxSnoozes: number;
+  snoozeCountUsed: number;
+  currentSnoozeCount?: number;
 }

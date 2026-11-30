@@ -25,7 +25,7 @@ export const ExtraChallenges: React.FC<Props> = ({ config, onComplete }) => {
   const [seqInput, setSeqInput] = useState('');
 
   useEffect(() => {
-    if (config.category !== 'sequence') return;
+    if (config.type  !== 'NUMBER_SEQUENCE') return;
     setSeqInput('');
 
     if (config.variant === 'seq_arith') {
@@ -62,7 +62,7 @@ export const ExtraChallenges: React.FC<Props> = ({ config, onComplete }) => {
   const [opData, setOpData] = useState({ a: 0, b: 0, res: 0, sign: '+' });
 
   useEffect(() => {
-    if (config.category !== 'missing_operator') return;
+    if (config.type !== 'MISSING_OPERATOR') return;
     const ops = config.variant === 'op_basic' ? ['+', '-'] : ['*', '/'];
     const sign = ops[Math.floor(Math.random() * ops.length)];
 
@@ -113,7 +113,7 @@ export const ExtraChallenges: React.FC<Props> = ({ config, onComplete }) => {
   };
 
   useEffect(() => {
-    if (config.category !== 'simon_says') return;
+    if (config.type !== 'SIMON_SAYS') return;
     const len = config.variant === 'simon_4' ? 4 : 5;
     const generated = Array.from({ length: len }, () => Math.floor(Math.random() * 4));
     setSimonSeq(generated);
@@ -141,11 +141,11 @@ export const ExtraChallenges: React.FC<Props> = ({ config, onComplete }) => {
   // ==========================================
   // РЕНДЕРИНГ
   // ==========================================
-  if (config.category === 'sequence') {
+  if (config.type === 'NUMBER_SEQUENCE') {
     return (
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: error ? colors.danger : colors.border }]}>
         <Text style={[styles.title, { color: colors.text }]}>{config.title}</Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{config.description}</Text>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{config.subtitle || ''}</Text>
 
         <View style={styles.seqRow}>
           {seqData.items.map((item, idx) => (
@@ -182,7 +182,7 @@ export const ExtraChallenges: React.FC<Props> = ({ config, onComplete }) => {
     );
   }
 
-  if (config.category === 'missing_operator') {
+  if (config.type === 'MISSING_OPERATOR') {
     const signs = [
       { key: '+', label: '+' },
       { key: '-', label: '−' },
@@ -192,7 +192,7 @@ export const ExtraChallenges: React.FC<Props> = ({ config, onComplete }) => {
     return (
       <View style={[styles.card, { backgroundColor: colors.card, borderColor: error ? colors.danger : colors.border }]}>
         <Text style={[styles.title, { color: colors.text }]}>{config.title}</Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{config.description}</Text>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{config.subtitle || ''}</Text>
 
         <View style={styles.opEquationRow}>
           <Text style={[styles.opNum, { color: colors.text }]}>{opData.a}</Text>
@@ -251,7 +251,14 @@ export const ExtraChallenges: React.FC<Props> = ({ config, onComplete }) => {
 
       {!isPlayingDemo && (
         <TouchableOpacity onPress={() => playSimonDemo(simonSeq)} style={styles.replayBtn}>
-          <Text style={{ color: colors.primary, fontWeight: '600' }}>Показать ещё раз</Text>
+          <Text
+              style={{
+                color: colors.primary,
+                fontWeight: '600',
+              }}
+            >
+              Показать ещё раз
+            </Text>
         </TouchableOpacity>
       )}
     </View>
@@ -279,3 +286,13 @@ const styles = StyleSheet.create({
   simonPad: { width: 104, height: 104, borderRadius: 20, borderWidth: 2 },
   replayBtn: { paddingVertical: 8, paddingHorizontal: 16 },
 });
+
+export const SequenceChallenge = (props: any) => (
+  <ExtraChallenges config={{ ...props.task, type: 'NUMBER_SEQUENCE' }} onComplete={props.onComplete} />
+);
+export const MissingOperatorChallenge = (props: any) => (
+  <ExtraChallenges config={{ ...props.task, type: 'MISSING_OPERATOR' }} onComplete={props.onComplete} />
+);
+export const SimonSaysChallenge = (props: any) => (
+  <ExtraChallenges config={{ ...props.task, type: 'SIMON_SAYS' }} onComplete={props.onComplete} />
+);

@@ -102,26 +102,27 @@ export const AlarmRingingScreen: React.FC<Props> = ({
     };
 
     switch (task.type) {
-      case 'math_crossword':
+      case 'MATH_CROSSWORD':
         return <MathCrossword key={task.id} {...commonProps} />;
-      case 'shake_phone':
+      case 'SHAKE_PHONE':
         return <ShakeChallenge key={task.id} {...commonProps} />;
-      case 'captcha':
+      case 'CAPTCHA_TEXT':
         return <CaptchaChallenge key={task.id} {...commonProps} />;
-      case 'memory_matrix':
+      case 'MEMORY_GRID':
         return <MemoryMatrixChallenge key={task.id} {...commonProps} />;
-      case 'stroop_color':
+      case 'STROOP_COLOR':
         return <StroopChallenge key={task.id} {...commonProps} />;
-      case 'order_numbers':
+      case 'NUMBER_ORDER':
         return <OrderNumbersChallenge key={task.id} {...commonProps} />;
-      case 'odd_one_out':
+      case 'ODD_ONE_OUT':
         return <OddOneOutChallenge key={task.id} {...commonProps} />;
-      case 'number_sequence':
+      case 'NUMBER_SEQUENCE':
         return <SequenceChallenge key={task.id} {...commonProps} />;
-      case 'missing_operator':
+      case 'MISSING_OPERATOR':
         return <MissingOperatorChallenge key={task.id} {...commonProps} />;
-      case 'simon_says':
+      case 'SIMON_SAYS':
         return <SimonSaysChallenge key={task.id} {...commonProps} />;
+      case 'MATH_SIMPLE':
       default:
         return <ShakeChallenge key={task.id} {...commonProps} />;
     }

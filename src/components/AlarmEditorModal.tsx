@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  Alert,
 } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
 import { AlarmItem } from '../types/alarm';
@@ -56,7 +55,7 @@ export const AlarmEditorModal: React.FC<Props> = ({
       setHour(editingAlarm.hour.toString().padStart(2, '0'));
       setMinute(editingAlarm.minute.toString().padStart(2, '0'));
       setLabel(editingAlarm.label);
-      setRepeatDays(editingAlarm.repeatDays);
+      setRepeatDays(editingAlarm.daysOfWeek || editingAlarm.repeatDays || []);
       setChallengeCount(editingAlarm.challengeCount);
       setSoundUri(editingAlarm.soundUri);
       setSoundName(editingAlarm.soundName);
@@ -106,13 +105,16 @@ export const AlarmEditorModal: React.FC<Props> = ({
       label: label.trim() || 'Будильник',
       enabled: true,
       repeatDays,
+      daysOfWeek: repeatDays,
       challengeCount,
       soundUri,
       soundName,
       snoozeMinutes,
       maxSnoozes,
       snoozeCountUsed: 0,
+      currentSnoozeCount: 0,
     };
+
 
     SoundService.stopAlarmSound();
     onSave(alarmData);

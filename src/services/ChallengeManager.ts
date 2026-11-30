@@ -2,6 +2,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ChallengeType, ChallengeTask, ChallengeHistoryItem } from '../types/alarm';
 
+export type { ChallengeTask };
+
 const HISTORY_KEY = '@purple_alarm_challenge_history_v2';
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -91,4 +93,9 @@ export class ChallengeManager {
   static async clearHistory(): Promise<void> {
     await AsyncStorage.removeItem(HISTORY_KEY);
   }
+
+  static async generateSessionTasks(count: number = 3): Promise<ChallengeTask[]> {
+    return this.generateDailyMix(count);
+  }
+
 }

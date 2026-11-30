@@ -10,7 +10,7 @@ import AlarmStorage from './AlarmStorage';
 
 export const ALARM_CHANNEL_ID = 'purple_alarm_urgent_channel';
 
-class AlarmService {
+class AlarmServiceClass {
   public async initChannel(): Promise<void> {
     await notifee.createChannel({
       id: ALARM_CHANNEL_ID,
@@ -27,7 +27,9 @@ class AlarmService {
     const target = new Date();
     target.setHours(alarm.hour, alarm.minute, 0, 0);
 
-    if (!alarm.daysOfWeek || alarm.daysOfWeek.length === 0) {
+    const days = alarm.daysOfWeek || alarm.repeatDays || [];
+
+    if (!days || days.length === 0) {
       if (target.getTime() <= now.getTime()) {
         target.setDate(target.getDate() + 1);
       }
@@ -40,7 +42,7 @@ class AlarmService {
       candidate.setHours(alarm.hour, alarm.minute, 0, 0);
 
       if (
-        alarm.daysOfWeek.includes(candidate.getDay()) &&
+        days.includes(candidate.getDay()) &&
         candidate.getTime() > now.getTime()
       ) {
         return candidate.getTime();
@@ -99,16 +101,18 @@ class AlarmService {
     await notifee.cancelTriggerNotification(alarmId);
   }
 
-  public async snoozeAlarm(alarm: AlarmItem): Promise<AlarmItem> {
+  public async snoozeAlarm(alarm: AlarmItem, customMinutes?: number): Promise<AlarmItem> {
     await this.cancelAlarm(alarm.id);
     await this.initChannel();
 
-    const nextSnoozeCount = (alarm.currentSnoozeCount || 0) + 1;
-    const snoozeDurationMs = (alarm.snoozeMinutes || 5) * 60 * 1000;
+    const nextSnoozeCount = (alarm.currentSnoozeCount ?? alarm.snoozeCountUsed ?? 0) + 1;
+    const mins = customMinutes ?? alarm.snoozeMinutes ?? 5;
+    const snoozeDurationMs = mins * 60 * 1000;
     const triggerTime = Date.now() + snoozeDurationMs;
 
     const updatedAlarm: AlarmItem = {
       ...alarm,
+      snoozeCountUsed: nextSnoozeCount,
       currentSnoozeCount: nextSnoozeCount,
     };
     await AlarmStorage.upsertAlarm(updatedAlarm);
@@ -161,6 +165,18 @@ class AlarmService {
       }
     }
   }
+
+  public async requestPermissions(): Promise<void> {
+    try {
+      await notifee.requestPermission();
+    } catch (e) {
+      console.warn('Ошибка запроса разрешений:', e);
+    }
+  }
+
 }
 
-export default new AlarmService();
+const alarmServiceInstance = new AlarmServiceClass(); // (или new AlarmServiceClass(), смотря как называется класс выше в файле)
+
+export const AlarmService = alarmServiceInstance;
+export default alarmServiceInstance;

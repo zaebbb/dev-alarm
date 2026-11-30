@@ -44,8 +44,10 @@ export default function App() {
   const handleAlarmCompleted = async () => {
     if (!activeAlarm) return;
 
+    const activeDays = activeAlarm.daysOfWeek || activeAlarm.repeatDays || [];
+
     // Если будильник повторяющийся (выбраны дни недели) — планируем на следующий день
-    if (activeAlarm.daysOfWeek && activeAlarm.daysOfWeek.length > 0) {
+    if (activeDays.length > 0) {
       await AlarmService.scheduleAlarm(activeAlarm);
     } else {
       // Если одноразовый — выключаем тумблер в списке

@@ -4,7 +4,7 @@ import { AlarmItem } from '../types/alarm';
 
 const ALARMS_KEY = '@purple_alarm_list_v1';
 
-class AlarmStorage {
+class AlarmStorageClass {
   public async getAlarms(): Promise<AlarmItem[]> {
     try {
       const raw = await AsyncStorage.getItem(ALARMS_KEY);
@@ -22,6 +22,8 @@ class AlarmStorage {
           maxSnoozes: 2,
           snoozeMinutes: 5,
           currentSnoozeCount: 0,
+          repeatDays: [],
+          snoozeCountUsed: 0
         };
         await this.saveAlarms([defaultAlarm]);
         return [defaultAlarm];
@@ -65,6 +67,14 @@ class AlarmStorage {
     const alarms = await this.getAlarms();
     return alarms.find((item) => item.id === id);
   }
+
+  public async saveAlarm(alarm: AlarmItem): Promise<void> {
+    await this.upsertAlarm(alarm);
+  }
+
 }
 
-export default new AlarmStorage();
+const alarmStorageInstance = new AlarmStorageClass();
+export const AlarmStorage = alarmStorageInstance;
+export default alarmStorageInstance;
+

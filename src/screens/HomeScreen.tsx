@@ -112,7 +112,7 @@ export const HomeScreen: React.FC<Props> = ({ onTestAlarm }) => {
             {timeStr}
           </Text>
           <Text style={[styles.labelText, { color: colors.textSecondary }]}>
-            {item.label || 'Будильник'} • {formatDays(item.daysOfWeek)}
+            {item.label || 'Будильник'} • {formatDays(item.daysOfWeek || item.repeatDays)}
           </Text>
           <View style={styles.badgesRow}>
             <View style={[styles.badge, { backgroundColor: colors.primaryLight + '33' }]}>
@@ -150,12 +150,11 @@ export const HomeScreen: React.FC<Props> = ({ onTestAlarm }) => {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar
         barStyle={isDark ? 'light-content' : 'dark-content'}
-        backgroundColor={colors.background}
       />
 
       <View style={styles.header}>
         <View>
-          <Text style={[styles.title, { color: colors.text }]}>PurpleAlarm</Text>
+          <Text style={[styles.title, { color: colors.text }]}>Good Morning</Text>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
             Умный будильник без повторов
           </Text>
@@ -194,7 +193,7 @@ export const HomeScreen: React.FC<Props> = ({ onTestAlarm }) => {
 
       <AlarmEditorModal
         visible={editorVisible}
-        alarm={editingAlarm}
+        editingAlarm={editingAlarm}
         onSave={handleSaveAlarm}
         onDelete={handleDeleteAlarm}
         onClose={() => {

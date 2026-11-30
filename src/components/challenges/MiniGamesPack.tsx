@@ -1,5 +1,5 @@
 // Путь: src/components/challenges/MiniGamesPack.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
 import { ChallengeType } from '../../types/alarm';
@@ -123,7 +123,7 @@ const MemoryGridGame = ({ variant, onComplete, colors }: any) => {
   const [selected, setSelected] = useState<number[]>([]);
   const [showing, setShowing] = useState(true);
 
-  const startRound = () => {
+  const startRound = useCallback(() => {
     const indices = Array.from({ length: totalCells }, (_, i) => i)
       .sort(() => Math.random() - 0.5)
       .slice(0, targetTiles);
@@ -131,11 +131,11 @@ const MemoryGridGame = ({ variant, onComplete, colors }: any) => {
     setSelected([]);
     setShowing(true);
     setTimeout(() => setShowing(false), 1800);
-  };
+  }, [targetTiles, totalCells]);
 
   useEffect(() => {
     startRound();
-  }, [variant]);
+  }, [startRound, variant]);
 
   const handleTap = (idx: number) => {
     if (showing || selected.includes(idx)) return;
@@ -193,17 +193,17 @@ const StroopColorGame = ({ variant, onComplete, colors }: any) => {
   const [wordIdx, setWordIdx] = useState(0);
   const [colorIdx, setColorIdx] = useState(1);
 
-  const nextQuestion = () => {
+  const nextQuestion = useCallback(() => {
     const w = Math.floor(Math.random() * palette.length);
     let c = Math.floor(Math.random() * palette.length);
     if (c === w) c = (w + 1) % palette.length;
     setWordIdx(w);
     setColorIdx(c);
-  };
+  }, [palette.length]);
 
   useEffect(() => {
     nextQuestion();
-  }, []);
+  }, [nextQuestion]);
 
   const handleChoice = (idx: number) => {
     if (idx === colorIdx) {
@@ -244,9 +244,15 @@ const StroopColorGame = ({ variant, onComplete, colors }: any) => {
 // 5. Порядок чисел
 const NumberOrderGame = ({ variant, onComplete, colors }: any) => {
   const isDesc = variant === 'desc_9_to_1';
-  const baseNums = variant === 'even_2_to_18'
-    ? [2, 4, 6, 8, 10, 12, 14, 16, 18]
-    : [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const baseNums = useMemo(
+  () =>
+    variant === 'even_2_to_18'
+      ? Array.from({ length: 9 }, (_, i) => (i + 1) * 2)
+      : Array.from({ length: 9 }, (_, i) => i + 1),
+  [variant]
+);
+
+
   const ordered = isDesc ? [...baseNums].reverse() : baseNums;
 
   const [shuffled, setShuffled] = useState<number[]>([]);
@@ -255,7 +261,7 @@ const NumberOrderGame = ({ variant, onComplete, colors }: any) => {
   useEffect(() => {
     setShuffled([...baseNums].sort(() => Math.random() - 0.5));
     setStep(0);
-  }, [variant]);
+  }, [baseNums, variant]);
 
   const handlePress = (num: number) => {
     if (num === ordered[step]) {
@@ -360,3 +366,19 @@ const styles = StyleSheet.create({
   btnText: { color: '#FFF', fontWeight: '800', fontSize: 16 },
   choiceBtn: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1, minWidth: 120, alignItems: 'center' },
 });
+
+export const CaptchaChallenge = (props: any) => (
+  <MiniGamesPack type="CAPTCHA_TEXT" variant={props.variant || props.task?.variant} onComplete={props.onComplete} />
+);
+export const MemoryMatrixChallenge = (props: any) => (
+  <MiniGamesPack type="MEMORY_GRID" variant={props.variant || props.task?.variant} onComplete={props.onComplete} />
+);
+export const StroopChallenge = (props: any) => (
+  <MiniGamesPack type="STROOP_COLOR" variant={props.variant || props.task?.variant} onComplete={props.onComplete} />
+);
+export const OrderNumbersChallenge = (props: any) => (
+  <MiniGamesPack type="NUMBER_ORDER" variant={props.variant || props.task?.variant} onComplete={props.onComplete} />
+);
+export const OddOneOutChallenge = (props: any) => (
+  <MiniGamesPack type="ODD_ONE_OUT" variant={props.variant || props.task?.variant} onComplete={props.onComplete} />
+);

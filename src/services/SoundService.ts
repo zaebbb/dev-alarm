@@ -10,7 +10,7 @@ import {
 
 Sound.setCategory('Alarm', true);
 
-class SoundService {
+class SoundServiceClass {
   private currentSound: Sound | null = null;
 
   public startAlarmSound(customUri?: string | null): void {
@@ -82,9 +82,17 @@ class SoundService {
       return null;
     }
   }
+
+    public playAlarmSound(customUri?: string | null): void {
+    this.startAlarmSound(customUri);
+  }
+
+  public playAlarm(customUri?: string | null): void { this.startAlarmSound(customUri); }
+  public async stopAlarm(): Promise<void> { this.stopAlarmSound(); }
+
 }
 
-const soundServiceInstance = new SoundService();
-export { soundServiceInstance as SoundService };
-export default soundServiceInstance;
+const instance = new SoundServiceClass();
+export const SoundService = instance;
+export default instance;
 
