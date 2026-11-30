@@ -1,6 +1,12 @@
 // src/services/SoundService.ts
 import Sound from 'react-native-sound';
-import DocumentPicker from 'react-native-document-picker';
+import {
+  pick,
+  keepLocalCopy,
+  types,
+  isErrorWithCode,
+  errorCodes,
+} from '@react-native-documents/picker';
 
 Sound.setCategory('Alarm', true);
 
@@ -44,16 +50,32 @@ class SoundService {
 
   public async pickAudioFromDevice(): Promise<{ uri: string; name: string } | null> {
     try {
-      const res = await DocumentPicker.pickSingle({
-        type: [DocumentPicker.types.audio],
-        copyTo: 'documentDirectory',
+      const [res] = await pick({
+        type: [types.audio],
       });
+
+      if (!res) {
+        return null;
+      }
+
+      const fileName = res.name || `alarm_sound_${Date.now()}.mp3`;
+
+      // Копируем выбранный файл в постоянное хранилище приложения,
+      // чтобы временные права доступа Android не истекли к утру
+      const [localCopy] = await keepLocalCopy({
+        files: [{ uri: res.uri, fileName }],
+        destination: 'documentDirectory',
+      });
+
+      const finalUri =
+        localCopy.status === 'success' ? localCopy.localUri : res.uri;
+
       return {
-        uri: res.fileCopyUri || res.uri,
+        uri: finalUri,
         name: res.name || 'Выбранная мелодия',
       };
     } catch (err) {
-      if (DocumentPicker.isCancel(err)) {
+      if (isErrorWithCode(err) && err.code === errorCodes.OPERATION_CANCELED) {
         return null;
       }
       console.error('Ошибка выбора аудиофайла:', err);
@@ -62,4 +84,7 @@ class SoundService {
   }
 }
 
-export default new SoundService();
+const soundServiceInstance = new SoundService();
+export { soundServiceInstance as SoundService };
+export default soundServiceInstance;
+

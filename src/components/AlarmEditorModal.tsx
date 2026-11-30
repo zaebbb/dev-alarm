@@ -10,7 +10,6 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import { useTheme } from '../theme/ThemeContext';
 import { AlarmItem } from '../types/alarm';
 import { SoundService } from '../services/SoundService';
@@ -83,24 +82,13 @@ export const AlarmEditorModal: React.FC<Props> = ({
   };
 
   const handlePickAudio = async () => {
-    try {
-      const [res] = await pick({
-        type: [types.audio],
-      });
-
-      if (res && res.uri) {
-        const trackName = res.name || 'Выбранная мелодия';
-        setSoundUri(res.uri);
-        setSoundName(trackName);
-      }
-    } catch (err) {
-      if (isErrorWithCode(err) && err.code === errorCodes.OPERATION_CANCELED) {
-        // Пользователь просто закрыл окно выбора
-      } else {
-        Alert.alert('Ошибка', 'Не удалось выбрать аудиофайл');
-      }
+    const picked = await SoundService.pickAudioFromDevice();
+    if (picked) {
+      setSoundUri(picked.uri);
+      setSoundName(picked.name);
     }
   };
+
 
   const handlePreviewSound = () => {
     SoundService.playAlarmSound(soundUri);
