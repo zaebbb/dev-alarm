@@ -10,7 +10,7 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import DocumentPicker from 'react-native-document-picker';
+import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
 import { useTheme } from '../theme/ThemeContext';
 import { AlarmItem } from '../types/alarm';
 import { SoundService } from '../services/SoundService';
@@ -84,15 +84,19 @@ export const AlarmEditorModal: React.FC<Props> = ({
 
   const handlePickAudio = async () => {
     try {
-      const res = await DocumentPicker.pickSingle({
-        type: [DocumentPicker.types.audio],
-        copyTo: 'documentDirectory',
+      const [res] = await pick({
+        type: [types.audio],
       });
-      const uri = res.fileCopyUri || res.uri;
-      setSoundUri(uri);
-      setSoundName(res.name || 'Выбранный трек');
+
+      if (res && res.uri) {
+        const trackName = res.name || 'Выбранная мелодия';
+        setSoundUri(res.uri);
+        setSoundName(trackName);
+      }
     } catch (err) {
-      if (!DocumentPicker.isCancel(err)) {
+      if (isErrorWithCode(err) && err.code === errorCodes.OPERATION_CANCELED) {
+        // Пользователь просто закрыл окно выбора
+      } else {
         Alert.alert('Ошибка', 'Не удалось выбрать аудиофайл');
       }
     }
