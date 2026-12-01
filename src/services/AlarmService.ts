@@ -4,23 +4,28 @@ import notifee, {
   AndroidCategory,
   TriggerType,
   TimestampTrigger,
+  AlarmType,
 } from '@notifee/react-native';
 import { AlarmItem } from '../types/alarm';
 import AlarmStorage from './AlarmStorage';
 
-export const ALARM_CHANNEL_ID = 'purple_alarm_urgent_channel';
+export const ALARM_CHANNEL_ID = 'good_morning_alarm_v3';
 
 class AlarmServiceClass {
-  public async initChannel(): Promise<void> {
+  private async initChannel(): Promise<void> {
     await notifee.createChannel({
       id: ALARM_CHANNEL_ID,
-      name: 'Будильник PurpleAlarm',
+      name: 'Будильник Good Morning',
       importance: AndroidImportance.HIGH,
       sound: 'default_alarm',
       vibration: true,
+      vibrationPattern: Array.from({ length: 4 }, (_, i) => (i % 2 === 0 ? 500 : 1000)),
       bypassDnd: true,
     });
   }
+
+
+
 
   public calculateNextTriggerTimestamp(alarm: AlarmItem): number {
     const now = new Date();
@@ -64,7 +69,7 @@ class AlarmServiceClass {
       type: TriggerType.TIMESTAMP,
       timestamp: triggerTime,
       alarmManager: {
-        allowWhileIdle: true,
+        type: AlarmType.SET_ALARM_CLOCK,
       },
     };
 
@@ -82,11 +87,16 @@ class AlarmServiceClass {
           channelId: ALARM_CHANNEL_ID,
           category: AndroidCategory.ALARM,
           importance: AndroidImportance.HIGH,
+          sound: 'default_alarm',
+          loopSound: true, // <-- зацикливает системный звук уведомления!
+          asForegroundService: true, // <-- запускает как Foreground Service!
           fullScreenAction: {
             id: 'default',
+            launchActivity: 'default',
           },
           pressAction: {
             id: 'default',
+            launchActivity: 'default',
           },
           ongoing: true,
           autoCancel: false,
@@ -123,7 +133,7 @@ class AlarmServiceClass {
       type: TriggerType.TIMESTAMP,
       timestamp: triggerTime,
       alarmManager: {
-        allowWhileIdle: true,
+        type: AlarmType.SET_ALARM_CLOCK
       },
     };
 
@@ -140,11 +150,16 @@ class AlarmServiceClass {
           channelId: ALARM_CHANNEL_ID,
           category: AndroidCategory.ALARM,
           importance: AndroidImportance.HIGH,
+          sound: 'default_alarm',
+          loopSound: true, // <-- зацикливает системный звук уведомления!
+          asForegroundService: true, // <-- запускает как Foreground Service!
           fullScreenAction: {
             id: 'default',
+            launchActivity: 'default',
           },
           pressAction: {
             id: 'default',
+            launchActivity: 'default',
           },
           ongoing: true,
           autoCancel: false,
@@ -174,6 +189,11 @@ class AlarmServiceClass {
     }
   }
 
+  public async stopAlarmForegroundService(alarmId: string): Promise<void> {
+    await notifee.stopForegroundService();
+    // Или более точечно, если сервис привязан к уведомлению:
+    // await notifee.cancelNotification(alarmId);
+  }
 }
 
 const alarmServiceInstance = new AlarmServiceClass(); // (или new AlarmServiceClass(), смотря как называется класс выше в файле)

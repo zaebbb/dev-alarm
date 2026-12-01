@@ -25,6 +25,7 @@ import {
   StroopChallenge,
   OrderNumbersChallenge,
   OddOneOutChallenge,
+  MiniGamesPack,
 } from '../components/challenges/MiniGamesPack';
 import {
   SequenceChallenge,
@@ -123,8 +124,16 @@ export const AlarmRingingScreen: React.FC<Props> = ({
       case 'SIMON_SAYS':
         return <SimonSaysChallenge key={task.id} {...commonProps} />;
       case 'MATH_SIMPLE':
+        return <MiniGamesPack type="MATH_SIMPLE" variant={task.variant} onComplete={handleTaskComplete} />;
       default:
-        return <ShakeChallenge key={task.id} {...commonProps} />;
+        return (
+          <MiniGamesPack
+            key={task.id}
+            type="MATH_SIMPLE"
+            variant="add_sub"
+            onComplete={handleTaskComplete}
+          />
+        );
     }
   };
 

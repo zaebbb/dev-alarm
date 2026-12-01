@@ -15,6 +15,9 @@ class AlarmStorageClass {
           minute: 30,
           label: 'Подъём',
           enabled: false,
+          // Храним дни в двух полях одинаково, чтобы любой код (с fallback или без)
+          // получил корректное значение. Поведение не меняется — только консистентность.
+          repeatDays: [1, 2, 3, 4, 5],
           daysOfWeek: [1, 2, 3, 4, 5],
           challengeCount: 3,
           soundUri: null,
@@ -22,8 +25,7 @@ class AlarmStorageClass {
           maxSnoozes: 2,
           snoozeMinutes: 5,
           currentSnoozeCount: 0,
-          repeatDays: [],
-          snoozeCountUsed: 0
+          snoozeCountUsed: 0,
         };
         await this.saveAlarms([defaultAlarm]);
         return [defaultAlarm];
@@ -46,11 +48,18 @@ class AlarmStorageClass {
 
   public async upsertAlarm(alarm: AlarmItem): Promise<AlarmItem[]> {
     const alarms = await this.getAlarms();
+    // Гарантируем, что repeatDays и daysOfWeek синхронизированы перед сохранением
+    const days = alarm.daysOfWeek?.length ? alarm.daysOfWeek : (alarm.repeatDays || []);
+    const normalizedAlarm: AlarmItem = {
+      ...alarm,
+      repeatDays: days,
+      daysOfWeek: days,
+    };
     const index = alarms.findIndex((item) => item.id === alarm.id);
     if (index >= 0) {
-      alarms[index] = alarm;
+      alarms[index] = normalizedAlarm;
     } else {
-      alarms.push(alarm);
+      alarms.push(normalizedAlarm);
     }
     await this.saveAlarms(alarms);
     return this.getAlarms();
